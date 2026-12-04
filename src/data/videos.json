@@ -1,0 +1,205 @@
+{
+  "channel": {
+    "name": "Dhe KnO",
+    "handle": "@dhekno",
+    "id": "UCpoGGWAf1gENq1FoMPsH9PA",
+    "url": "https://www.youtube.com/@dhekno"
+  },
+  "segments": [
+    {
+      "id": "sport",
+      "name": "Sport"
+    },
+    {
+      "id": "naked",
+      "name": "Naked & Roadster"
+    },
+    {
+      "id": "classic",
+      "name": "Modern Classic"
+    },
+    {
+      "id": "adventure",
+      "name": "Adventure"
+    },
+    {
+      "id": "scooter",
+      "name": "Scooters"
+    },
+    {
+      "id": "gear",
+      "name": "Riding Gear"
+    }
+  ],
+  "videos": [
+    {
+      "id": "aprilia-rs457-gp-replica",
+      "title": "Aprilia RS457 GP Replica",
+      "description": "A detailed Malayalam review of the Aprilia RS457 GP Replica.",
+      "youtubeVideoId": "63n-ZAa-8pk",
+      "youtubeUrl": "https://www.youtube.com/watch?v=63n-ZAa-8pk",
+      "thumbnail": "https://i.ytimg.com/vi/63n-ZAa-8pk/maxresdefault.jpg",
+      "category": "Detailed Malayalam Review",
+      "publishedAt": "2026-11-21",
+      "featured": true,
+      "brand": "Aprilia",
+      "segment": "sport"
+    },
+    {
+      "id": "tvs-jupiter-110",
+      "title": "TVS Jupiter 110",
+      "description": "A detailed Malayalam review of the TVS Jupiter 110.",
+      "youtubeVideoId": "h71S05ZXx1k",
+      "youtubeUrl": "https://www.youtube.com/watch?v=h71S05ZXx1k",
+      "thumbnail": "https://i.ytimg.com/vi/h71S05ZXx1k/maxresdefault.jpg",
+      "category": "Detailed Malayalam Review",
+      "publishedAt": "2026-10-14",
+      "featured": false,
+      "brand": "TVS",
+      "segment": "scooter"
+    },
+    {
+      "id": "yezdi-roadster",
+      "title": "Yezdi Roadster",
+      "description": "A detailed Malayalam review of the Yezdi Roadster.",
+      "youtubeVideoId": "lj99xddzNPc",
+      "youtubeUrl": "https://www.youtube.com/watch?v=lj99xddzNPc",
+      "thumbnail": "https://i.ytimg.com/vi/lj99xddzNPc/maxresdefault.jpg",
+      "category": "Detailed Malayalam Review",
+      "publishedAt": "2026-05-09",
+      "featured": false,
+      "brand": "Yezdi",
+      "segment": "classic"
+    },
+    {
+      "id": "river-indie",
+      "title": "River Indie",
+      "description": "A detailed Malayalam review of the River Indie.",
+      "youtubeVideoId": "D2Hw2KGENEM",
+      "youtubeUrl": "https://www.youtube.com/watch?v=D2Hw2KGENEM",
+      "thumbnail": "https://i.ytimg.com/vi/D2Hw2KGENEM/maxresdefault.jpg",
+      "category": "Detailed Malayalam Review",
+      "publishedAt": "2026-04-12",
+      "featured": false,
+      "brand": "River",
+      "segment": "scooter"
+    },
+    {
+      "id": "budget-friendly-track-helmet-with-double-d-ring",
+      "title": "Budget-Friendly Track Helmet with Double D-Ring",
+      "description": "A Malayalam review of a budget-friendly track helmet with a double D-ring closure.",
+      "youtubeVideoId": "wlwUrNnxq-M",
+      "youtubeUrl": "https://www.youtube.com/watch?v=wlwUrNnxq-M",
+      "thumbnail": "https://i.ytimg.com/vi/wlwUrNnxq-M/maxresdefault.jpg",
+      "category": "Gear Review",
+      "publishedAt": "2026-03-01",
+      "featured": false,
+      "brand": "Axor",
+      "segment": "gear"
+    },
+    {
+      "id": "triumph-thruxton-400",
+      "title": "Triumph Thruxton 400",
+      "description": "A detailed Malayalam review of the Triumph Thruxton 400.",
+      "youtubeVideoId": "0E2JTDdJH2s",
+      "youtubeUrl": "https://www.youtube.com/watch?v=0E2JTDdJH2s",
+      "thumbnail": "https://i.ytimg.com/vi/0E2JTDdJH2s/maxresdefault.jpg",
+      "category": "Detailed Malayalam Review",
+      "publishedAt": "2026-01-16",
+      "featured": false,
+      "brand": "Triumph",
+      "segment": "classic"
+    },
+    {
+      "id": "2026-honda-cb650r",
+      "title": "2026 Honda CB650R",
+      "description": "A detailed Malayalam review of the 2026 Honda CB650R.",
+      "youtubeVideoId": "4tBgafna0Yg",
+      "youtubeUrl": "https://www.youtube.com/watch?v=4tBgafna0Yg",
+      "thumbnail": "https://i.ytimg.com/vi/4tBgafna0Yg/maxresdefault.jpg",
+      "category": "Detailed Malayalam Review",
+      "publishedAt": "2025-12-26",
+      "featured": false,
+      "brand": "Honda",
+      "segment": "naked"
+    },
+    {
+      "id": "husqvarna-vitpilen-250",
+      "title": "Husqvarna Vitpilen 250",
+      "description": "A detailed Malayalam review of the Husqvarna Vitpilen 250.",
+      "youtubeVideoId": "_J1TpjVZQF8",
+      "youtubeUrl": "https://www.youtube.com/watch?v=_J1TpjVZQF8",
+      "thumbnail": "https://i.ytimg.com/vi/_J1TpjVZQF8/maxresdefault.jpg",
+      "category": "Detailed Malayalam Review",
+      "publishedAt": "2025-11-17",
+      "featured": false,
+      "brand": "Husqvarna",
+      "segment": "naked"
+    },
+    {
+      "id": "vespa-vxl-125",
+      "title": "Vespa VXL 125",
+      "description": "A detailed Malayalam review of the Vespa VXL 125.",
+      "youtubeVideoId": "q7Gn44B_tdI",
+      "youtubeUrl": "https://www.youtube.com/watch?v=q7Gn44B_tdI",
+      "thumbnail": "https://i.ytimg.com/vi/q7Gn44B_tdI/maxresdefault.jpg",
+      "category": "Detailed Malayalam Review",
+      "publishedAt": "2025-10-13",
+      "featured": false,
+      "brand": "Vespa",
+      "segment": "scooter"
+    },
+    {
+      "id": "ktm-adventure-250",
+      "title": "KTM Adventure 250",
+      "description": "A detailed Malayalam review of the KTM Adventure 250.",
+      "youtubeVideoId": "C6NubOaNq8A",
+      "youtubeUrl": "https://www.youtube.com/watch?v=C6NubOaNq8A",
+      "thumbnail": "https://i.ytimg.com/vi/C6NubOaNq8A/maxresdefault.jpg",
+      "category": "Detailed Malayalam Review",
+      "publishedAt": "2025-08-26",
+      "featured": false,
+      "brand": "KTM",
+      "segment": "adventure"
+    },
+    {
+      "id": "triumph-scrambler-400-x",
+      "title": "Triumph Scrambler 400 X",
+      "description": "A detailed Malayalam review of the Triumph Scrambler 400 X.",
+      "youtubeVideoId": "CVlNtnXqFsI",
+      "youtubeUrl": "https://www.youtube.com/watch?v=CVlNtnXqFsI",
+      "thumbnail": "https://i.ytimg.com/vi/CVlNtnXqFsI/maxresdefault.jpg",
+      "category": "Detailed Malayalam Review",
+      "publishedAt": "2025-06-22",
+      "featured": false,
+      "brand": "Triumph",
+      "segment": "classic"
+    },
+    {
+      "id": "yamaha-r15-v4m",
+      "title": "Yamaha R15 V4M",
+      "description": "A detailed Malayalam review of the Yamaha R15 V4M.",
+      "youtubeVideoId": "rIzTrvLP2iA",
+      "youtubeUrl": "https://www.youtube.com/watch?v=rIzTrvLP2iA",
+      "thumbnail": "https://i.ytimg.com/vi/rIzTrvLP2iA/maxresdefault.jpg",
+      "category": "Detailed Malayalam Review",
+      "publishedAt": "2025-05-21",
+      "featured": false,
+      "brand": "Yamaha",
+      "segment": "sport"
+    },
+    {
+      "id": "triumph-speed-t4",
+      "title": "Triumph Speed T4",
+      "description": "A detailed Malayalam review of the Triumph Speed T4.",
+      "youtubeVideoId": "yIkAGXpmtmY",
+      "youtubeUrl": "https://www.youtube.com/watch?v=yIkAGXpmtmY",
+      "thumbnail": "https://i.ytimg.com/vi/yIkAGXpmtmY/maxresdefault.jpg",
+      "category": "Detailed Malayalam Review",
+      "publishedAt": "2025-05-03",
+      "featured": false,
+      "brand": "Triumph",
+      "segment": "naked"
+    }
+  ]
+}

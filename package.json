@@ -1,0 +1,11 @@
+{
+  "name": "dhekno",
+  "private": true,
+  "description": "DheKnO — motorcycle reviews and curated riding gear. Static HTML/CSS/JS site.",
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/serve.mjs",
+    "update-videos": "python tools/update-videos.py",
+    "test": "node tests/run.mjs"
+  }
+}

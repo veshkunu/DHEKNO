@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B0B0B">
+  <meta name="description" content="Every motorcycle, scooter and riding gear review on DheKnO, organised by segment.">
+  <title>Reviews — DheKnO.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="public/images/branding/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="reviews">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header" id="top">
+  <div class="wrap nav">
+    <a class="logo" href="index.html" aria-label="DheKnO home">DheK<span>nO.</span></a>
+    <nav class="nav-links" id="nav" aria-label="Main">
+      <a href="index.html#about" data-section="about">About</a>
+      <a href="index.html#videos" data-section="videos">Videos</a>
+      <a href="index.html#gear" data-section="gear">Gear</a>
+      <a href="index.html#reviews" data-section="reviews">Reviews</a>
+      <a href="index.html#connect" data-section="connect">Connect</a>
+    </nav>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav">
+      <span></span><span></span><span class="sr-only">Menu</span>
+    </button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <section class="page-head">
+    <div class="wrap">
+      <a class="back-link" href="index.html#reviews"><span aria-hidden="true">←</span> Home</a>
+      <p class="kicker">The review index</p>
+      <h1>Reviews</h1>
+      <p class="lede">Every motorcycle, scooter and piece of gear reviewed on the channel, organised by segment. Each one opens the full Malayalam review on YouTube.</p>
+    </div>
+  </section>
+
+  <section class="section section-tight section-flush">
+    <div class="wrap">
+      <nav class="filters filters-links" id="segmentNav" aria-label="Segments"></nav>
+      <div class="review-index" id="reviewIndex" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="channel-cta">
+    <div class="wrap channel-cta-inner">
+      <div>
+        <p class="kicker">New reviews regularly</p>
+        <h2>Subscribe on YouTube.</h2>
+      </div>
+      <a class="btn btn-primary" href="https://www.youtube.com/@dhekno?sub_confirmation=1" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+        Visit the channel
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer" id="connect">
+  <div class="wrap">
+    <div class="footer-cta">
+      <div>
+        <p class="kicker"><span class="sec-no">05</span>Connect</p>
+        <h2>Ride along.</h2>
+      </div>
+      <div class="social">
+        <a href="https://www.youtube.com/@dhekno" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.instagram.com/dhe_k_n_o" target="_blank" rel="noopener">Instagram</a>
+        <a href="mailto:dhekno93@gmail.com">Email</a>
+      </div>
+    </div>
+    <div class="footer-base">
+      <span>© <span class="year"></span> DheKnO.</span>
+      <span>Ride. Review. Repeat.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>

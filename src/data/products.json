@@ -1,0 +1,61 @@
+{
+  "categories": [
+    { "id": "gloves", "name": "Riding Gloves" },
+    { "id": "helmets", "name": "Helmets" },
+    { "id": "jackets", "name": "Riding Jackets" },
+    { "id": "pants", "name": "Riding Pants" },
+    { "id": "boots", "name": "Riding Boots" },
+    { "id": "protection", "name": "Riding Protection" },
+    { "id": "accessories", "name": "Motorcycle Accessories" }
+  ],
+  "products": [
+    {
+      "id": "alpinestars-radar-magnet-neon-red",
+      "name": "Radar MX Gloves",
+      "brand": "Alpinestars",
+      "category": "gloves",
+      "variant": "Magnet / Neon Red",
+      "image": "public/images/products/alpinestars-radar-magnet-neon-red.jpg",
+      "price": "₹4,020",
+      "showPrice": false,
+      "url": "https://link.amazon/B0br8uyaT",
+      "store": "Amazon"
+    },
+    {
+      "id": "dsg-alpha-air-black-red",
+      "name": "Alpha Air Gloves",
+      "brand": "DSG",
+      "category": "gloves",
+      "variant": "Black / Red",
+      "image": "public/images/products/dsg-alpha-air-black-red.jpg",
+      "price": "₹1,500",
+      "showPrice": false,
+      "url": "https://link.amazon/B0gjEXqpW",
+      "store": "Amazon"
+    },
+    {
+      "id": "bbg-motocross-red",
+      "name": "Motocross Riding Gloves",
+      "brand": "Bikester Global",
+      "category": "gloves",
+      "variant": "Black / Red",
+      "image": "public/images/products/bbg-motocross-red.jpg",
+      "price": "₹999",
+      "showPrice": true,
+      "url": "https://share.google/hVmcO6YOwjdsfRPBC",
+      "store": "Bikester Global"
+    },
+    {
+      "id": "alpinestars-radar-2023-iron-camo",
+      "name": "Radar MX Gloves 2023",
+      "brand": "Alpinestars",
+      "category": "gloves",
+      "variant": "Iron Camo",
+      "image": "public/images/products/alpinestars-radar-2023-iron-camo.jpg",
+      "price": "₹6,448",
+      "showPrice": false,
+      "url": "https://link.amazon/B0bQwgJTn",
+      "store": "Amazon"
+    }
+  ]
+}

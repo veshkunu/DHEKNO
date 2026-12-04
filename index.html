@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B0B0B">
+  <meta name="description" content="DheKnO — motorcycle reviews in Malayalam, riding experiences and a curated collection of riding gear.">
+  <title>DheKnO. — Ride. Review. Repeat.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="public/images/branding/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="home">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header" id="top">
+  <div class="wrap nav">
+    <a class="logo" href="index.html" aria-label="DheKnO home">DheK<span>nO.</span></a>
+    <nav class="nav-links" id="nav" aria-label="Main">
+      <a href="index.html#about" data-section="about">About</a>
+      <a href="index.html#videos" data-section="videos">Videos</a>
+      <a href="index.html#gear" data-section="gear">Gear</a>
+      <a href="index.html#reviews" data-section="reviews">Reviews</a>
+      <a href="index.html#connect" data-section="connect">Connect</a>
+    </nav>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav">
+      <span></span><span></span><span class="sr-only">Menu</span>
+    </button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Ride. Review. Repeat.</p>
+        <h1>Passion for<br>the ride.</h1>
+        <p class="lede">Exploring motorcycles, sharing experiences and discovering the gear that makes every ride better.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://www.youtube.com/@dhekno" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+            Watch on YouTube
+          </a>
+          <a class="btn btn-ghost" href="index.html#videos" data-section="videos">Latest videos</a>
+        </div>
+      </div>
+      <figure class="hero-media">
+        <img src="public/images/branding/creator-kyt-helmet.jpg" width="505" height="607"
+             alt="DheKnO in his KYT helmet and riding jacket, standing against an evening sky" fetchpriority="high">
+      </figure>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="section section-alt" id="about">
+    <div class="wrap about-grid">
+      <figure class="about-photo">
+        <div class="about-photo-frame">
+          <img src="public/images/branding/creator-kyt-helmet.jpg" width="505" height="607" loading="lazy"
+               alt="Close-up of DheKnO in a KYT helmet and grey riding jacket at dusk">
+        </div>
+        <figcaption>On the road — KYT helmet, evening light.</figcaption>
+      </figure>
+      <div class="about-copy">
+        <p class="kicker"><span class="sec-no">01</span>The rider behind the reviews</p>
+        <h2>Anything with two wheels.</h2>
+        <p>DheKnO is a personal motorcycle channel from Kerala. Detailed reviews in Malayalam, real rides on real roads and honest takes on the gear that goes with them — from commuter scooters to 650cc nakeds.</p>
+        <p>The goal is simple: help riders understand a bike before they buy it, and share the joy of riding along the way. The S1000RR — and that unmistakable asymmetric face — remains the bike on the wall.</p>
+        <a class="text-link" href="https://www.instagram.com/dhe_k_n_o" target="_blank" rel="noopener">Follow the rides on Instagram <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIDEOS (preview) -->
+  <section class="section" id="videos">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="kicker-row">
+            <p class="kicker"><span class="sec-no">02</span>Latest on the channel</p>
+            <a class="more-link" href="videos.html">More <span aria-hidden="true">→</span></a>
+          </div>
+          <h2>Reviews from the saddle.</h2>
+        </div>
+        <p class="section-note">Detailed motorcycle reviews in Malayalam, newest first.</p>
+      </div>
+      <div class="video-grid" id="videoGrid" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- GEAR (preview) -->
+  <section class="section section-alt" id="gear">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="kicker-row">
+            <p class="kicker"><span class="sec-no">03</span>Curated riding gear</p>
+            <a class="more-link" href="gear.html">More <span aria-hidden="true">→</span></a>
+          </div>
+          <h2>Gear worth riding in.</h2>
+        </div>
+        <p class="section-note">A short, personal selection — not a store. Links open the retailer.</p>
+      </div>
+      <div class="product-grid" id="productGrid" data-limit="4" aria-live="polite"></div>
+      <p class="disclosure">Some links are affiliate links. DheKnO may earn a small commission at no extra cost to you.</p>
+    </div>
+  </section>
+
+  <!-- REVIEWS (preview: index by segment) -->
+  <section class="section" id="reviews">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="kicker-row">
+            <p class="kicker"><span class="sec-no">04</span>The review index</p>
+            <a class="more-link" href="reviews.html">More <span aria-hidden="true">→</span></a>
+          </div>
+          <h2>Every bike, by segment.</h2>
+        </div>
+        <p class="section-note" id="reviewTotals"></p>
+      </div>
+      <div class="segment-grid" id="segmentGrid" aria-live="polite"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer" id="connect">
+  <div class="wrap">
+    <div class="footer-cta">
+      <div>
+        <p class="kicker"><span class="sec-no">05</span>Connect</p>
+        <h2>Ride along.</h2>
+      </div>
+      <div class="social">
+        <a href="https://www.youtube.com/@dhekno" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.instagram.com/dhe_k_n_o" target="_blank" rel="noopener">Instagram</a>
+        <a href="mailto:dhekno93@gmail.com">Email</a>
+      </div>
+    </div>
+    <div class="footer-base">
+      <span>© <span class="year"></span> DheKnO.</span>
+      <span>Ride. Review. Repeat.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js" defer></script>
+</body>
+</html>
