@@ -225,8 +225,49 @@
   const onlineStores = (p) => p.onlineStores ?? (p.url ? [{ name: p.store, url: p.url, price: p.price, showPrice: p.showPrice }] : []);
   // Prices are shown only where the seller allows it (showPrice false = e.g. Amazon Associates rules).
   const shownPrice = (s) => (s.showPrice && s.price ? s.price : "");
+  // "₹4,020" → 4020. Anything that isn't exactly one positive number (blank,
+  // "On request", ranges) is not a usable price and never counts as 0.
+  const priceValue = (text) => {
+    const nums = String(text || "").match(/\d[\d,]*(?:\.\d+)?/g);
+    if (!nums || nums.length !== 1) return null;
+    const n = Number(nums[0].replace(/,/g, ""));
+    return Number.isFinite(n) && n > 0 ? n : null;
+  };
+  // The one price a product may display (card + price sort): the lowest valid
+  // displayable online price. Hidden (showPrice false) prices are never used.
+  const displayPrice = (p) => {
+    const shown = onlineStores(p).map(shownPrice).filter(Boolean);
+    const valued = shown.map((text) => ({ text, value: priceValue(text) })).filter((x) => x.value !== null);
+    if (valued.length) return valued.reduce((a, b) => (b.value < a.value ? b : a));
+    return { text: shown[0] || "", value: null };
+  };
   const productHref = (p) => `${ROOT}gear/product.html?id=${encodeURIComponent(p.id)}`;
   const arrow = '<span class="arrow" aria-hidden="true">→</span>';
+
+  /* ---------- Gear page: search / filter / sort ---------- */
+  const fold = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  // Every word typed must appear in the product's name or brand.
+  const matchesQuery = (p, q) => {
+    const words = fold(q).split(/\s+/).filter(Boolean);
+    const hay = fold(`${p.brand} ${p.name}`);
+    return words.every((w) => hay.includes(w));
+  };
+  const byName = (a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base", numeric: true });
+  // No product carries a date, so "newest" is the order in products.json
+  // (add new products at the top). Every sort falls back to that order on ties,
+  // which keeps results stable.
+  const SORTS = {
+    "newest": () => 0,
+    "name-asc": (a, b) => byName(a.p, b.p),
+    "name-desc": (a, b) => byName(b.p, a.p),
+    "price-asc": (a, b) => (a.price === null) - (b.price === null) || (a.price ?? 0) - (b.price ?? 0),
+    "price-desc": (a, b) => (a.price === null) - (b.price === null) || (b.price ?? 0) - (a.price ?? 0),
+  };
+  const sortProducts = (list, sort) =>
+    list
+      .map((p, i) => ({ p, i, price: displayPrice(p).value }))
+      .sort((a, b) => (SORTS[sort] || SORTS.newest)(a, b) || a.i - b.i)
+      .map((x) => x.p);
 
   /* ---------- Products: grid (homepage preview + gear page) ---------- */
   async function renderProducts(grid, filters, limit) {
@@ -238,7 +279,7 @@
     }
     const { categories = [], products = [] } = data;
     const card = (p) => {
-      const price = onlineStores(p).map(shownPrice).find(Boolean);
+      const price = displayPrice(p).text;
       const img = images(p)[0];
       return `
       <a class="product-card" href="${esc(productHref(p))}">
@@ -259,26 +300,76 @@
       grid.innerHTML = products.slice(0, limit || products.length).map(card).join("");
       return;
     }
+
+    // Gear page: category + search + sort, all applied together.
+    const search = $("#gearSearch"), clear = $("#gearSearchClear"), sortSel = $("#gearSort"), countEl = $("#resultsCount");
     const catName = Object.fromEntries(categories.map((c) => [c.id, c.name]));
     const counts = products.reduce((m, p) => ((m[p.category] = (m[p.category] || 0) + 1), m), {});
-    const tabs = [{ id: "all", name: "All" }, ...categories.filter((c) => counts[c.id])];
-    filters.innerHTML = tabs.map((c, i) => `
-      <button class="filter" role="tab" data-cat="${esc(c.id)}" aria-selected="${i === 0}">
+    // Only categories that actually have products, in the order of `categories`.
+    const tabs = [{ id: "all", name: "All Gear" }, ...categories.filter((c) => counts[c.id])];
+    filters.innerHTML = tabs.map((c) => `
+      <button class="filter" type="button" data-cat="${esc(c.id)}" aria-pressed="false">
         ${esc(c.name)}<span class="count">${c.id === "all" ? products.length : counts[c.id]}</span>
       </button>`).join("");
-    filters.hidden = tabs.length <= 2; // a single category makes tabs redundant
 
-    const show = (cat) => {
-      const list = cat === "all" ? products : products.filter((p) => p.category === cat);
-      grid.innerHTML = list.length ? list.map(card).join("") : `<p class="empty">New picks for ${esc(catName[cat] || "this category")} coming soon.</p>`;
+    // State lives in the URL (?category=&q=&sort=) so Back from a product page restores it.
+    const params = new URLSearchParams(location.search);
+    const state = {
+      cat: tabs.some((t) => t.id === params.get("category")) ? params.get("category") : "all",
+      q: params.get("q") || "",
+      sort: SORTS[params.get("sort")] ? params.get("sort") : "newest",
     };
+    search.value = state.q;
+    sortSel.value = state.sort;
+
+    const syncUrl = () => {
+      const q = new URLSearchParams();
+      if (state.cat !== "all") q.set("category", state.cat);
+      if (state.q.trim()) q.set("q", state.q.trim());
+      if (state.sort !== "newest") q.set("sort", state.sort);
+      const qs = q.toString();
+      history.replaceState(history.state, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+    };
+
+    const update = () => {
+      $$(".filter", filters).forEach((b) => b.setAttribute("aria-pressed", b.dataset.cat === state.cat));
+      clear.hidden = !state.q;
+      const inCat = state.cat === "all" ? products : products.filter((p) => p.category === state.cat);
+      const list = sortProducts(inCat.filter((p) => matchesQuery(p, state.q)), state.sort);
+      const where = state.cat === "all" ? "" : ` in ${catName[state.cat]}`;
+      countEl.textContent = list.length === products.length
+        ? `${list.length} ${list.length === 1 ? "product" : "products"}`
+        : `${list.length} of ${products.length} products${where}${state.q.trim() ? ` matching “${state.q.trim()}”` : ""}`;
+      grid.innerHTML = list.length ? list.map(card).join("") : `
+        <div class="empty gear-empty">
+          <p>No gear matches${state.q.trim() ? ` “${esc(state.q.trim())}”` : ""}${esc(where)}.</p>
+          <p>Try a brand or product name, or browse everything.</p>
+          <div class="gear-empty-actions">
+            ${state.q ? `<button class="btn btn-ghost btn-sm" type="button" data-reset="q">Clear search</button>` : ""}
+            ${state.cat !== "all" ? `<button class="btn btn-ghost btn-sm" type="button" data-reset="all">Show all gear</button>` : ""}
+          </div>
+        </div>`;
+      syncUrl();
+    };
+
     filters.addEventListener("click", (e) => {
       const btn = e.target.closest(".filter");
       if (!btn) return;
-      $$(".filter", filters).forEach((b) => b.setAttribute("aria-selected", b === btn));
-      show(btn.dataset.cat);
+      state.cat = btn.dataset.cat;
+      update();
     });
-    show("all");
+    search.addEventListener("input", () => { state.q = search.value; update(); });
+    search.addEventListener("keydown", (e) => { if (e.key === "Escape" && search.value) { e.stopPropagation(); clearSearch(); } });
+    const clearSearch = () => { search.value = state.q = ""; update(); search.focus(); };
+    clear.addEventListener("click", clearSearch);
+    sortSel.addEventListener("change", () => { state.sort = sortSel.value; update(); });
+    grid.addEventListener("click", (e) => {
+      const r = e.target.closest("[data-reset]");
+      if (!r) return;
+      if (r.dataset.reset === "q") clearSearch();
+      else { state.cat = "all"; state.q = search.value = ""; update(); }
+    });
+    update();
   }
 
   /* ---------- Product detail (gear/product.html?id=…) ---------- */

@@ -34,7 +34,12 @@ No `npm install` needed. Alternatives: `npx vite` (config included), VS Code
   `brand`, `segment` (one of the ids in `segments`; drives the Reviews index).
   `python tools/update-videos.py` adds new uploads and keeps your edits.
 - **Gear:** `src/data/products.json`. `category` must match an id in `categories`;
-  tabs appear once 2+ categories have products. Per product (leave unknown fields empty):
+  the Gear page shows a filter for each category that has products.
+  **Add new products at the top of the list:** there is no date field, so
+  "Newest First" sorting uses the order in this file.
+  Price sorting uses only prices allowed to be shown (`showPrice: true`) that are
+  a single number; products without one stay visible, after priced ones.
+  The Gear page keeps category, search and sort in the URL (`?category=&q=&sort=`). Per product (leave unknown fields empty):
   - `id` (used in the URL), `name`, `brand`, `variant`, `description`
   - `images`: list of paths; the first is the card image
   - `specs`: `[{ "label": "Weight", "value": "1.4 kg" }]`
@@ -52,5 +57,6 @@ No `npm install` needed. Alternatives: `npx vite` (config included), VS Code
 Starts the dev server if needed and runs every `tests/*.test.mjs` in headless
 Chrome (no dependencies): navigation and section order, data rendering, images,
 product cards and detail pages (sellers, price rules, local stores via a fixture),
+Gear page category filter, search and sorting,
 console errors, and the section loading indicator under slow/failing/fast loads.
 Needs Google Chrome installed; set `CHROME_PATH` if it lives elsewhere.
