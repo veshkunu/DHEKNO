@@ -26,7 +26,7 @@ await send("Page.enable");await send("Runtime.enable");
 await send("Fetch.enable",{patterns:[{urlPattern:"*.json*"}]});
 // record whether a loader was EVER inserted
 await send("Page.addScriptToEvaluateOnNewDocument",{source:`window.__loaders=new Set();new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&n.classList.contains('loader'))window.__loaders.add(n.parentElement.id)}).observe(document,{childList:true,subtree:true});`});
-const pages={index:["videoGrid","productGrid","segmentGrid"],videos:["featured"],gear:["productGrid"],reviews:["reviewIndex"]};
+const pages={index:["productGrid","segmentGrid"],gear:["productGrid"],reviews:["reviewIndex"]};
 const nav=async u=>{await send("Page.navigate",{url:u})};
 for(const vp of ["desktop","mobile"]){
  if(vp==="mobile")await send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:2,mobile:true});
@@ -36,10 +36,10 @@ for(const vp of ["desktop","mobile"]){
   const during=await ev(`${JSON.stringify(ids)}.map(id=>{const el=document.getElementById(id),l=el&&el.querySelector('.loader');return id+':'+(l?'loader('+l.querySelector('.loader-label').textContent+','+Math.round(l.querySelector('.moto').getBoundingClientRect().width)+'px)':'none')+':'+el.getAttribute('aria-busy')}).join(' ')`);
   ok(`[${vp}] ${p}: loader shown in each section while slow`,ids.every(id=>during.includes(id+":loader(")),during);
   ok(`[${vp}] ${p}: page not blocked (header + hero/heading visible)`,await ev(`!!document.querySelector('.site-header') && getComputedStyle(document.querySelector('h1')).visibility==='visible' && !document.querySelector('.loader-overlay')`));
-  if(vp==="desktop"&&p==="index"){await ev(`document.getElementById('videos').scrollIntoView({behavior:'instant'})`);await sleep(200);const r=await send("Page.captureScreenshot",{format:"png"});writeFileSync(join(OUT,"loader-desktop.png"),Buffer.from(r.result.data,"base64"));}
+  if(vp==="desktop"&&p==="index"){await ev(`document.getElementById('gear').scrollIntoView({behavior:'instant'})`);await sleep(200);const r=await send("Page.captureScreenshot",{format:"png"});writeFileSync(join(OUT,"loader-desktop.png"),Buffer.from(r.result.data,"base64"));}
   if(vp==="mobile"&&p==="gear"){const r=await send("Page.captureScreenshot",{format:"png"});writeFileSync(join(OUT,"loader-mobile.png"),Buffer.from(r.result.data,"base64"));}
   await sleep(2600);
-  const after=await ev(`[document.querySelectorAll('.loader').length,document.querySelectorAll('[aria-busy]').length,document.querySelectorAll('.video-card,.product-card,.segment-card,.review-row,.feature').length].join('/')`);
+  const after=await ev(`[document.querySelectorAll('.loader').length,document.querySelectorAll('[aria-busy]').length,document.querySelectorAll('.product-card,.segment-card,.review-row').length].join('/')`);
   ok(`[${vp}] ${p}: loader removed, content rendered`,/^0\/0\/[1-9]/.test(after),after);
   // fail
   mode="fail"; await nav(BASE+p+".html"); await sleep(2200);

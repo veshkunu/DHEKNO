@@ -1,6 +1,6 @@
 (() => {
+  // videos.json is the source for Reviews (YouTube reviews grouped by segment).
   const DATA = { videos: "src/data/videos.json", products: "src/data/products.json" };
-  const HOME_VIDEO_COUNT = 6;
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
   const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -108,7 +108,7 @@
     const note = document.createElement("p");
     note.className = "dev-notice";
     note.setAttribute("role", "status");
-    note.innerHTML = "Preview opened from disk — videos, gear and reviews load from JSON and need a local server. In the project folder run <code>npm run dev</code> and open the address it prints.";
+    note.innerHTML = "Preview opened from disk — gear and reviews load from JSON and need a local server. In the project folder run <code>npm run dev</code> and open the address it prints.";
     header.after(note);
   }
   const errorBox = (what, link) =>
@@ -145,70 +145,15 @@
   let videosPromise;
   const getVideos = () => (videosPromise ||= loadJSON(DATA.videos));
 
-  /* ---------- Video helpers ---------- */
+  /* ---------- Review (video) helpers ---------- */
   const fmtDate = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-  const playIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8z"/></svg>';
   const ext = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9l6-6M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
   const hq = (v) => `https://i.ytimg.com/vi/${encodeURIComponent(v.youtubeVideoId)}/hqdefault.jpg`;
-  const thumbFallback = (v) => `if(!this.dataset.fb){this.dataset.fb=1;this.src='${hq(v)}'}`;
   const sortVideos = (videos) => [...videos].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
-  const pickFeatured = (videos) => videos.find((v) => v.featured) || videos[0];
-
-  const videoCard = (v, { big = false, eager = false } = {}) => `
-    <a class="video-card${big ? " featured" : ""}" href="${esc(v.youtubeUrl)}" target="_blank" rel="noopener">
-      <div class="video-thumb">
-        <img src="${esc(big ? v.thumbnail : hq(v))}" alt="" loading="${eager ? "eager" : "lazy"}" onerror="${thumbFallback(v)}">
-        <span class="video-play">${playIcon}</span>
-      </div>
-      <div>
-        <div class="video-meta"><span>${esc(v.category)}</span><span>${fmtDate(v.publishedAt)}</span></div>
-        <h3>${esc(v.title)}</h3>
-      </div>
-    </a>`;
 
   /* =========================================================
      Renderers
      ========================================================= */
-  async function renderHomeVideos(grid) {
-    try {
-      const { videos } = await getVideos();
-      grid.innerHTML = sortVideos(videos).slice(0, HOME_VIDEO_COUNT)
-        .map((v, i) => videoCard(v, { big: i === 0, eager: i < 3 })).join("");
-    } catch (err) {
-      console.error(err);
-      grid.innerHTML = errorBox("Videos", "https://www.youtube.com/@dhekno/videos");
-    }
-  }
-
-  async function renderVideosPage(featuredEl, gridEl) {
-    let data;
-    try { data = await getVideos(); } catch (err) {
-      console.error(err);
-      featuredEl.innerHTML = errorBox("Videos", "https://www.youtube.com/@dhekno/videos");
-      return;
-    }
-    const videos = sortVideos(data.videos);
-    const f = pickFeatured(videos);
-    featuredEl.innerHTML = `
-      <article class="feature">
-        <a class="feature-media video-thumb" href="${esc(f.youtubeUrl)}" target="_blank" rel="noopener" aria-label="Play ${esc(f.title)} on YouTube">
-          <img src="${esc(f.thumbnail)}" alt="" onerror="${thumbFallback(f)}">
-          <span class="video-play">${playIcon}</span>
-        </a>
-        <div class="feature-copy">
-          <p class="kicker">Latest video</p>
-          <h2 id="featuredTitle">${esc(f.title)}</h2>
-          <div class="video-meta"><span>${esc(f.category)}</span><span>${fmtDate(f.publishedAt)}</span></div>
-          <p class="feature-desc">${esc(f.description)}</p>
-          <a class="btn btn-primary" href="${esc(f.youtubeUrl)}" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
-            Watch on YouTube
-          </a>
-        </div>
-      </article>`;
-    gridEl.innerHTML = videos.filter((v) => v !== f).map((v) => videoCard(v)).join("");
-  }
-
   /* ---------- Reviews: grouped by segment ---------- */
   const groupBySegment = ({ segments = [], videos = [] }) =>
     segments
@@ -335,9 +280,7 @@
     const stop = showLoader(el, label);
     jobs.push(render().finally(stop));
   };
-  run($("#videoGrid"), "Loading videos", () => renderHomeVideos($("#videoGrid")));
   run($("#segmentGrid"), "Loading reviews", () => renderSegmentPreview($("#segmentGrid"), $("#reviewTotals")));
-  run($("#featured"), "Loading videos", () => renderVideosPage($("#featured"), $("#allVideos")));
   run($("#reviewIndex"), "Loading reviews", () => renderReviewIndex($("#reviewIndex"), $("#segmentNav")));
   run($("#productGrid"), "Loading gear", () => renderProducts($("#productGrid"), $("#filters"), Number($("#productGrid").dataset.limit) || 0));
 
