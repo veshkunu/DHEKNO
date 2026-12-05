@@ -1,6 +1,9 @@
 (() => {
-  // videos.json is the source for Reviews (YouTube reviews grouped by segment).
-  const DATA = { videos: "src/data/videos.json", products: "src/data/products.json" };
+  // Pages in sub-folders (gear/product.html) set data-root="../" so the
+  // root-relative data and image paths below still resolve.
+  const ROOT = document.body.dataset.root || "";
+  // videos.json feeds the (now unlinked) reviews.html index only.
+  const DATA = { videos: ROOT + "src/data/videos.json", products: ROOT + "src/data/products.json" };
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
   const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -108,7 +111,7 @@
     const note = document.createElement("p");
     note.className = "dev-notice";
     note.setAttribute("role", "status");
-    note.innerHTML = "Preview opened from disk — gear and reviews load from JSON and need a local server. In the project folder run <code>npm run dev</code> and open the address it prints.";
+    note.innerHTML = "Preview opened from disk — gear loads from JSON and need a local server. In the project folder run <code>npm run dev</code> and open the address it prints.";
     header.after(note);
   }
   const errorBox = (what, link) =>
@@ -210,28 +213,47 @@
       </section>`).join("");
   }
 
-  /* ---------- Products ---------- */
+  /* ---------- Products: data helpers ---------- */
+  let productsPromise;
+  const getProducts = () => (productsPromise ||= loadJSON(DATA.products));
+  // Local paths in the JSON are relative to the site root.
+  const asset = (path = "") => (/^(https?:)?\/\//.test(path) || path.startsWith("/") ? path : ROOT + path);
+  // Only web links leave the site; anything else (javascript:, data:, typos) is dropped.
+  const webUrl = (u) => { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch { return ""; } };
+  const images = (p) => (p.images?.length ? p.images : p.image ? [p.image] : []);
+  // Older single-seller entries (url/store/price/showPrice) still work.
+  const onlineStores = (p) => p.onlineStores ?? (p.url ? [{ name: p.store, url: p.url, price: p.price, showPrice: p.showPrice }] : []);
+  // Prices are shown only where the seller allows it (showPrice false = e.g. Amazon Associates rules).
+  const shownPrice = (s) => (s.showPrice && s.price ? s.price : "");
+  const productHref = (p) => `${ROOT}gear/product.html?id=${encodeURIComponent(p.id)}`;
+  const arrow = '<span class="arrow" aria-hidden="true">→</span>';
+
+  /* ---------- Products: grid (homepage preview + gear page) ---------- */
   async function renderProducts(grid, filters, limit) {
     let data;
-    try { data = await loadJSON(DATA.products); } catch (err) {
+    try { data = await getProducts(); } catch (err) {
       console.error(err);
       grid.innerHTML = errorBox("Gear");
       return;
     }
     const { categories = [], products = [] } = data;
-    const card = (p) => `
-      <article class="product-card">
-        <div class="product-img"><img src="${esc(p.image)}" alt="${esc(`${p.brand} ${p.name}`)}" loading="lazy"></div>
+    const card = (p) => {
+      const price = onlineStores(p).map(shownPrice).find(Boolean);
+      const img = images(p)[0];
+      return `
+      <a class="product-card" href="${esc(productHref(p))}">
+        <div class="product-img">${img ? `<img src="${esc(asset(img))}" alt="${esc(`${p.brand} ${p.name}`)}" loading="lazy">` : ""}</div>
         <div class="product-body">
           <span class="product-brand">${esc(p.brand)}</span>
           <h3 class="product-name">${esc(p.name)}</h3>
           ${p.variant ? `<span class="product-variant">${esc(p.variant)}</span>` : ""}
           <div class="product-foot">
-            ${p.showPrice && p.price ? `<span class="product-price">${esc(p.price)}</span>` : ""}
-            <a class="product-link" href="${esc(p.url)}" target="_blank" rel="noopener sponsored">View product ${ext}</a>
+            ${price ? `<span class="product-price">${esc(price)}</span>` : ""}
+            <span class="product-link">View details ${arrow}</span>
           </div>
         </div>
-      </article>`;
+      </a>`;
+    };
 
     if (!filters) { // homepage preview
       grid.innerHTML = products.slice(0, limit || products.length).map(card).join("");
@@ -259,6 +281,117 @@
     show("all");
   }
 
+  /* ---------- Product detail (gear/product.html?id=…) ---------- */
+  const pin = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9.5" r="2.5" fill="currentColor"/></svg>';
+
+  async function renderProductDetail(el) {
+    let data;
+    try { data = await getProducts(); } catch (err) {
+      console.error(err);
+      el.innerHTML = errorBox("This product");
+      return;
+    }
+    const { categories = [], products = [] } = data;
+    const id = new URLSearchParams(location.search).get("id");
+    const p = products.find((x) => x.id === id);
+    if (!p) {
+      el.innerHTML = `
+        <div class="pd-missing">
+          <h1>Product not found</h1>
+          <p>This product isn't in the collection${id ? "" : " — no product was specified"}. It may have been removed or the link may be incomplete.</p>
+          <a class="btn btn-ghost" href="${ROOT}gear.html">Browse all gear</a>
+        </div>`;
+      document.title = "Product not found — DheKnO.";
+      return;
+    }
+    const title = `${p.brand} ${p.name}`;
+    document.title = `${title} — DheKnO.`;
+    const category = categories.find((c) => c.id === p.category)?.name;
+    const imgs = images(p);
+    const sellers = onlineStores(p).filter((s) => webUrl(s.url));
+    const stores = p.localStores || [];
+    const specs = (p.specs || []).filter((s) => s && s.label && s.value);
+
+    const gallery = `
+      <div class="pd-gallery">
+        <div class="pd-main product-img">${imgs[0] ? `<img id="pdMainImg" src="${esc(asset(imgs[0]))}" alt="${esc(title)}">` : ""}</div>
+        ${imgs.length > 1 ? `
+        <div class="pd-thumbs" role="group" aria-label="Product images">
+          ${imgs.map((src, i) => `
+            <button class="pd-thumb product-img" type="button" data-src="${esc(asset(src))}" aria-pressed="${i === 0}" aria-label="Image ${i + 1} of ${imgs.length}">
+              <img src="${esc(asset(src))}" alt="" loading="lazy">
+            </button>`).join("")}
+        </div>` : ""}
+      </div>`;
+
+    const sellerList = sellers.length ? `
+      <ul class="seller-list">
+        ${sellers.map((s) => {
+          const price = shownPrice(s);
+          return `
+          <li>
+            <a class="seller" href="${esc(webUrl(s.url))}" target="_blank" rel="noopener sponsored">
+              <span class="seller-name">${esc(s.name || "Online store")}</span>
+              <span class="seller-price">${price ? esc(price) : `Check price on ${esc(s.name || "the store")}`}</span>
+              <span class="seller-go">Buy ${ext}</span>
+            </a>
+          </li>`;
+        }).join("")}
+      </ul>` : `<p class="pd-empty">No online sellers listed yet.</p>`;
+
+    const storeCard = (s) => {
+      const maps = webUrl(s.mapsUrl);
+      const phone = s.phone ? String(s.phone) : "";
+      const tel = phone.replace(/[^\d+]/g, "");
+      const price = s.price ? String(s.price) : "";
+      return `
+        <li class="store">
+          <div class="store-head">
+            <h3>${esc(s.name || "Local store")}</h3>
+            ${price || s.availability ? `<p class="store-stock">${[price, s.availability].filter(Boolean).map(esc).join(" · ")}</p>` : ""}
+          </div>
+          ${s.address ? `<p class="store-address">${esc(s.address)}</p>` : ""}
+          ${phone || s.email ? `<p class="store-contact">
+            ${phone ? `<a href="tel:${esc(tel)}">${esc(phone)}</a>` : ""}
+            ${s.email ? `<a href="mailto:${esc(s.email)}">${esc(s.email)}</a>` : ""}
+          </p>` : ""}
+          ${maps
+            ? `<a class="dir-btn" href="${esc(maps)}" target="_blank" rel="noopener">${pin} Get Directions</a>`
+            : `<button class="dir-btn" type="button" disabled>${pin} Get Directions<span class="sr-only"> (no map link for this store)</span></button>`}
+        </li>`;
+    };
+
+    el.innerHTML = `
+      <article class="pd-grid">
+        ${gallery}
+        <div class="pd-info">
+          <p class="kicker">${esc(p.brand)}</p>
+          <h1>${esc(p.name)}</h1>
+          ${p.variant || category ? `<p class="pd-meta">${[p.variant, category].filter(Boolean).map(esc).join(" · ")}</p>` : ""}
+          ${p.description ? `<p class="pd-desc">${esc(p.description)}</p>` : ""}
+          <h2 class="pd-h">Buy online</h2>
+          ${sellerList}
+        </div>
+      </article>
+      ${specs.length ? `
+      <section class="pd-block" aria-labelledby="pdSpecs">
+        <h2 class="pd-h" id="pdSpecs">Specifications</h2>
+        <dl class="spec-list">${specs.map((s) => `<div><dt>${esc(s.label)}</dt><dd>${esc(s.value)}</dd></div>`).join("")}</dl>
+      </section>` : ""}
+      <section class="pd-block" aria-labelledby="pdStores">
+        <h2 class="pd-h" id="pdStores">Local stores</h2>
+        ${stores.length ? `<ul class="store-list">${stores.map(storeCard).join("")}</ul>` : `<p class="pd-empty">No local stores listed for this product yet.</p>`}
+      </section>`;
+
+    const main = $("#pdMainImg", el);
+    el.addEventListener("click", (e) => {
+      const t = e.target.closest(".pd-thumb");
+      if (!t || !main) return;
+      main.src = t.dataset.src;
+      $$(".pd-thumb", el).forEach((b) => b.setAttribute("aria-pressed", b === t));
+    });
+  }
+
   /* ---------- Reveal on scroll ---------- */
   if ("IntersectionObserver" in window && !reducedMotion) {
     const io = new IntersectionObserver((entries) => {
@@ -280,9 +413,9 @@
     const stop = showLoader(el, label);
     jobs.push(render().finally(stop));
   };
-  run($("#segmentGrid"), "Loading reviews", () => renderSegmentPreview($("#segmentGrid"), $("#reviewTotals")));
   run($("#reviewIndex"), "Loading reviews", () => renderReviewIndex($("#reviewIndex"), $("#segmentNav")));
   run($("#productGrid"), "Loading gear", () => renderProducts($("#productGrid"), $("#filters"), Number($("#productGrid").dataset.limit) || 0));
+  run($("#productDetail"), "Loading gear", () => renderProductDetail($("#productDetail")));
 
   Promise.allSettled(jobs).then(() => {
     settleHash();
