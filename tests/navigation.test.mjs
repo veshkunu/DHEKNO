@@ -26,7 +26,8 @@ const sec=sid=>ev(`(()=>{const h=document.querySelector('.site-header').getBound
  return {h:Math.round(h),top:Math.round(t),hd:hd&&Math.round(hd.getBoundingClientRect().top),hash:location.hash,path:location.pathname,active:[...document.querySelectorAll('#nav a.is-active')].map(a=>a.dataset.section).join(','),bottom:innerHeight+scrollY>=document.documentElement.scrollHeight-4}})()`);
 await send("Page.enable");await send("Runtime.enable");await send("Log.enable");
 const ORDER="about,gear,connect";
-const NAV="about>index.html#about,gear>index.html#gear,connect>index.html#connect";
+const NAV="about>index.html#about,gear>gear.html,connect>index.html#connect";
+const SCROLL_NAV=["about","connect"]; // GEAR opens gear.html instead of scrolling
 const PRODUCTS=JSON.parse(readFileSync(join(ROOT,"src","data","products.json"),"utf8")).products;
 const PD=id=>BASE+"gear/product.html?id="+encodeURIComponent(id);
 for(const mode of ["desktop","mobile"]){
@@ -49,7 +50,7 @@ for(const mode of ["desktop","mobile"]){
  const bgs=await ev(`[...document.querySelectorAll('main > section')].map(e=>getComputedStyle(e).backgroundColor).join(' | ')`);
  ok(T+"section backgrounds alternate",bgs.split(" | ").every((c,i,a)=>i===0||c!==a[i-1]),bgs);
  await go(BASE+"index.html"); await ev(`window.__m=1`);
- for(const sid of ORDER.split(",")){
+ for(const sid of SCROLL_NAV){
   if(mode==="mobile"){await ev(`document.getElementById('menuBtn').click()`);await sleep(300);ok(T+`menu opens (${sid})`,await ev(`document.getElementById('nav').classList.contains('open')&&getComputedStyle(document.getElementById('nav')).opacity==='1'`));}
   await ev(`document.querySelector('#nav a[data-section="${sid}"]').click()`);await sleep(1300);
   const s=await sec(sid);
@@ -58,14 +59,22 @@ for(const mode of ["desktop","mobile"]){
   ok(T+`active indicator = ${sid}`,s.active===sid,s.active);
   if(mode==="mobile")ok(T+`menu closes (${sid})`,!(await ev(`document.getElementById('nav').classList.contains('open')`)));
  }
- await ev(`history.back()`);await sleep(1300);let s=await sec("gear");ok(T+"back → #gear",s.hash==="#gear"&&Math.abs(s.top-s.h)<=3,`${s.hash} ${s.top}`);
+ await ev(`history.back()`);await sleep(1300);let s=await sec("about");ok(T+"back → #about",s.hash==="#about"&&Math.abs(s.top-s.h)<=3,`${s.hash} ${s.top}`);
  await ev(`history.forward()`);await sleep(1300);s=await sec("connect");ok(T+"forward → #connect",s.hash==="#connect",s.hash);
- for(const [from,sid] of [["gear.html","about"],["gear.html","connect"],["gear/product.html?id="+PRODUCTS[0].id,"gear"],["gear/product.html?id="+PRODUCTS[0].id,"about"]]){
+ for(const [from,sid] of [["gear.html","about"],["gear.html","connect"],["gear/product.html?id="+PRODUCTS[0].id,"about"],["gear/product.html?id="+PRODUCTS[0].id,"connect"]]){
   await go(BASE+from); if(mode==="mobile"){await ev(`document.getElementById('menuBtn').click()`);await sleep(300);}
   const w=waitFor("Page.loadEventFired");await ev(`document.querySelector('#nav a[data-section="${sid}"]').click()`);await w;await sleep(1500);
   s=await sec(sid);ok(T+`from ${from.split("?")[0]} NAV → home #${sid}`,s.path==="/index.html"&&s.hash==="#"+sid&&(Math.abs(s.top-s.h)<=3||(s.bottom&&s.top>=s.h-3)),`${s.path}${s.hash} top ${s.top}${s.bottom?" (page bottom)":""}`);}
  await go(BASE+"index.html");{const w=waitFor("Page.loadEventFired");await ev(`document.querySelector('#gear .more-link').click()`);await w;await sleep(500);}
- ok(T+"Featured Gear MORE → gear.html",(await ev("location.pathname"))==="/gear.html");
+ ok(T+"Featured Gear 'Explore All Gear' → gear.html",(await ev("location.pathname"))==="/gear.html");
+ await go(BASE+"index.html");ok(T+"Featured Gear link text",await ev(`document.querySelector('#gear .more-link').textContent.trim()`)==="Explore All Gear →");
+ // NAV GEAR opens the full Gear page from every page
+ for(const from of ["index.html","index.html#about","gear.html","gear/product.html?id="+PRODUCTS[0].id]){
+  await go(BASE+from); if(mode==="mobile"){await ev(`document.getElementById('menuBtn').click()`);await sleep(300);}
+  const w=waitFor("Page.loadEventFired");await ev(`document.querySelector('#nav a[data-section="gear"]').click()`);await w;await sleep(800);
+  const st=await ev(`({path:location.pathname,hash:location.hash,active:[...document.querySelectorAll('#nav a.is-active')].map(a=>a.dataset.section).join(),cards:document.querySelectorAll('#productGrid .product-card').length,open:document.getElementById('nav').classList.contains('open')})`);
+  ok(T+`from ${from.split("?")[0]} NAV GEAR → gear.html`,st.path==="/gear.html"&&!st.hash&&st.active==="gear"&&st.cards===PRODUCTS.length&&!st.open,JSON.stringify(st));}
+ await go(BASE+"gear/product.html?id="+PRODUCTS[0].id);ok(T+"product page highlights GEAR",await ev(`[...document.querySelectorAll('#nav a.is-active')].map(a=>a.dataset.section).join()`)==="gear");
  await go(BASE+"gear.html");ok(T+"gear page highlights GEAR",await ev(`[...document.querySelectorAll('#nav a.is-active')].map(a=>a.dataset.section).join()`)==="gear");
 
  // data + images per page
@@ -110,6 +119,7 @@ for(const mode of ["desktop","mobile"]){
  const onPause=d=>{if(d.method==="Fetch.requestPaused")send("Fetch.fulfillRequest",{requestId:d.params.requestId,responseCode:200,responseHeaders:[{name:"Content-Type",value:"application/json"}],body});};
  const prev=ws.onmessage;ws.onmessage=m=>{prev(m);onPause(JSON.parse(m.data));};
  await go(PD("fx"));
+ for(let i=0;i<30&&!(await ev(`!!document.querySelector('.pd-info h1')`));i++)await sleep(100);
  const f=await ev(`(()=>({thumbs:document.querySelectorAll('.pd-thumb').length,specs:[...document.querySelectorAll('.spec-list div')].map(d=>d.textContent.trim().replace(/\\s+/g,' ')).join(';'),
   sellers:[...document.querySelectorAll('.seller')].map(a=>a.querySelector('.seller-name').textContent+':'+a.querySelector('.seller-price').textContent).join(';'),
   dir:[...document.querySelectorAll('.store .dir-btn')].map(b=>b.tagName+':'+(b.getAttribute('href')||'')+':'+b.disabled+':'+getComputedStyle(b).cursor).join(';'),

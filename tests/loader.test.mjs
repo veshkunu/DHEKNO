@@ -32,7 +32,8 @@ for(const vp of ["desktop","mobile"]){
  if(vp==="mobile")await send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:2,mobile:true});
  for(const [p,ids] of Object.entries(pages)){
   // slow
-  mode="slow"; await nav(BASE+p); await sleep(700);
+  mode="slow"; await nav(BASE+p); await sleep(400);
+  for(let i=0;i<12&&!(await ev(`${JSON.stringify(ids)}.every(id=>document.getElementById(id)?.querySelector('.loader'))`));i++)await sleep(100); // cold start
   const during=await ev(`${JSON.stringify(ids)}.map(id=>{const el=document.getElementById(id),l=el&&el.querySelector('.loader');return id+':'+(l?'loader('+l.querySelector('.loader-label').textContent+','+Math.round(l.querySelector('.moto').getBoundingClientRect().width)+'px)':'none')+':'+el.getAttribute('aria-busy')}).join(' ')`);
   ok(`[${vp}] ${p}: loader shown in each section while slow`,ids.every(id=>during.includes(id+":loader(")),during);
   ok(`[${vp}] ${p}: page not blocked (header + hero/heading visible)`,await ev(`!!document.querySelector('.site-header') && getComputedStyle(document.querySelector('main')).visibility==='visible' && !document.querySelector('.loader-overlay')`));

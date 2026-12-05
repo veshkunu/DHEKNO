@@ -3,7 +3,8 @@
 Static site, no build step. Pages: `index.html` (home), `gear.html` (all gear,
 the main discovery page) and `gear/product.html?id=<product-id>` (one reusable
 product detail page). Homepage order matches the nav: Hero → About → Featured
-Gear → Connect. Nav items always scroll to homepage sections (`index.html#about` etc.).
+Gear → Connect. ABOUT and CONNECT scroll to homepage sections (`index.html#about`,
+`index.html#connect`); GEAR opens `gear.html` from every page.
 `reviews.html` still exists but is no longer linked from anywhere.
 
 ## Run locally
