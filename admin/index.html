@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" class="auth-pending">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B0B0B">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <!-- Inline so protected content can never paint before the stylesheets load. -->
+  <style>html.auth-pending .admin-shell { display: none; }</style>
+  <title>Admin — DheKnO.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="../public/images/branding/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../src/admin/admin.css">
+</head>
+<!-- Protected admin page: stays hidden (html.auth-pending) until src/admin/auth.js confirms an admin role. -->
+<body class="admin-body">
+<p class="admin-checking" role="status">Checking access…</p>
+
+<div class="admin-shell">
+  <header class="site-header admin-header">
+    <div class="wrap nav">
+      <a class="logo" href="index.html" aria-label="DheKnO admin home">DheK<span>nO.</span> <small class="admin-tag">Admin</small></a>
+      <div class="admin-user">
+        <span class="admin-who"><span id="adminEmail"></span> <span class="admin-role" id="adminRole"></span></span>
+        <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="section section-tight admin-main" id="main" tabindex="-1">
+    <div class="wrap">
+      <p class="kicker">Dashboard</p>
+      <h1 class="admin-h1">Welcome back.</h1>
+      <p class="admin-lede">You're signed in. Managing products, stores and media will be added here in the next phase.</p>
+      <a class="text-link" href="../index.html">View the public site <span aria-hidden="true">→</span></a>
+    </div>
+  </main>
+</div>
+<script type="module" src="../src/admin/dashboard.js"></script>
+</body>
+</html>

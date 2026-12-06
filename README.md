@@ -1,6 +1,6 @@
 # DHEKNO — Ride. Review. Repeat.
 
-Static site, no build step. Pages: `index.html` (home), `gear.html` (all gear,
+Static public site plus a small admin area. Public pages: `index.html` (home), `gear.html` (all gear,
 the main discovery page) and `gear/product.html?id=<product-id>` (one reusable
 product detail page). Homepage order matches the nav: Hero → About → Featured
 Gear → Connect. ABOUT and CONNECT scroll to homepage sections (`index.html#about`,
@@ -11,10 +11,30 @@ Gear → Connect. ABOUT and CONNECT scroll to homepage sections (`index.html#abo
 Gear loads from JSON (`src/data/`). Browsers block that when a
 page is opened straight from disk (`file://`), so use the dev server:
 
-    npm run dev          # zero-dependency Node server → http://localhost:5173
+    npm install          # once: Vite + Supabase client
+    npm run dev          # Vite → http://127.0.0.1:5173
 
-No `npm install` needed. Alternatives: `npx vite` (config included), VS Code
-"Live Server", or `python -m http.server`.
+The public pages are plain HTML/CSS/JS and also work under any static server
+(`node tools/serve.mjs`). The admin pages need Vite: they use ES modules and the
+Supabase settings in `.env` (copy `.env.example`; only the publishable key goes there).
+
+## Admin (sign-in only so far)
+    admin/login.html          email + password sign-in (Supabase Auth)
+    admin/index.html          protected admin home (placeholder for the dashboard)
+    src/admin/auth.js         reusable auth: checkAdminAccess, signInAdmin,
+                              signOutAdmin, requireAdmin, logoutAndRedirect
+    src/supabaseClient.js     Supabase client (reads VITE_* from .env)
+
+- Access = a session verified with Supabase (`auth.getUser()`) **and** a row in
+  `public.admin_roles` with role `admin` or `super_admin`, read fresh for that user.
+  Nothing role-related is trusted from the browser.
+- Protected pages start hidden and redirect to the login page unless access is
+  confirmed. They re-check when the tab becomes visible again.
+- This is UI protection only. Supabase Row Level Security is what actually
+  protects the data; every admin query must also be allowed by RLS.
+- Add a protected page: give `<html>` the `auth-pending` class, add
+  `<style>html.auth-pending .admin-shell{display:none}</style>`, wrap content in
+  `.admin-shell`, and call `await requireAdmin()` from its module.
 
 ## Structure
     index.html, gear.html, styles.css, app.js
@@ -27,6 +47,7 @@ No `npm install` needed. Alternatives: `npx vite` (config included), VS Code
     tools/update-videos.py    pulls new uploads from the YouTube feed
     tools/serve.mjs           dev server used by `npm run dev`
     tests/                    headless-Chrome checks (`npm test`)
+    admin/, src/admin/        admin sign-in (see Admin below)
 
 ## Edit content
 - **Reviews:** `src/data/videos.json` (each YouTube review, grouped by `segment`). Fields: `id`, `title`, `description`,
@@ -54,8 +75,11 @@ No `npm install` needed. Alternatives: `npx vite` (config included), VS Code
 ## Tests
     npm test
 
-Starts the dev server if needed and runs every `tests/*.test.mjs` in headless
-Chrome (no dependencies): navigation and section order, data rendering, images,
+Starts a private Vite server on port 5199 (so it never clashes with your
+`npm run dev`), runs every `tests/*.test.mjs` in headless Chrome, then stops it.
+`npm test admin` runs only matching suites. Covered: admin sign-in, roles, route
+protection and logout (Supabase is mocked in the browser: no real accounts or
+network calls), navigation and section order, data rendering, images,
 product cards and detail pages (sellers, price rules, local stores via a fixture),
 Gear page category filter, search and sorting,
 console errors, and the section loading indicator under slow/failing/fast loads.
