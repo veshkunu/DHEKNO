@@ -20,8 +20,7 @@
     <a class="logo" href="index.html" aria-label="DheKnO home">DheK<span>nO.</span></a>
     <nav class="nav-links" id="nav" aria-label="Main">
       <a href="index.html#about" data-section="about">About</a>
-      <a href="index.html#gear" data-section="gear">Gear</a>
-      <a href="index.html#reviews" data-section="reviews">Reviews</a>
+      <a href="gear.html" data-section="gear">Gear</a>
       <a href="index.html#connect" data-section="connect">Connect</a>
     </nav>
     <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav">
@@ -37,14 +36,37 @@
       <a class="back-link" href="index.html#gear"><span aria-hidden="true">←</span> Home</a>
       <p class="kicker">Curated riding gear</p>
       <h1>Gear</h1>
-      <p class="lede">A short, personal selection of riding gear — not a store. Every link opens the retailer's own page.</p>
+      <p class="lede">A short, personal selection of riding gear — not a store. Open any product to see where to buy it online and in local stores.</p>
     </div>
   </section>
 
   <section class="section section-tight section-flush">
     <div class="wrap">
-      <div class="filters" id="filters" role="tablist" aria-label="Gear categories"></div>
-      <div class="product-grid" id="productGrid" aria-live="polite"></div>
+      <div class="gear-toolbar" id="gearToolbar">
+        <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
+        <div class="gear-controls">
+          <div class="search-field">
+            <label class="sr-only" for="gearSearch">Search gear by name or brand</label>
+            <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="gearSearch" type="search" placeholder="Name or brand" autocomplete="off" spellcheck="false" enterkeyhint="search">
+            <button class="search-clear" id="gearSearchClear" type="button" aria-label="Clear search" hidden>
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="sort-field">
+            <label for="gearSort">Sort</label>
+            <select id="gearSort">
+              <option value="newest">Newest First</option>
+              <option value="name-asc">Name: A–Z</option>
+              <option value="name-desc">Name: Z–A</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <p class="results-count" id="resultsCount" role="status" aria-live="polite"></p>
+      <div class="product-grid" id="productGrid"></div>
       <p class="disclosure">Some links are affiliate links. DheKnO may earn a small commission at no extra cost to you.</p>
     </div>
   </section>
@@ -55,7 +77,7 @@
   <div class="wrap">
     <div class="footer-cta">
       <div>
-        <p class="kicker"><span class="sec-no">04</span>Connect</p>
+        <p class="kicker"><span class="sec-no">03</span>Connect</p>
         <h2>Ride along.</h2>
       </div>
       <div class="social">

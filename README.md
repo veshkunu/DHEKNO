@@ -1,12 +1,14 @@
 # DHEKNO — Ride. Review. Repeat.
 
-Static site, no build step. Pages: `index.html` (home, with previews) plus
-`gear.html`, `reviews.html` (full lists, reached via each section's MORE link).
-Homepage order matches the nav: Hero → About → Gear → Reviews → Connect.
-Nav items always scroll to homepage sections (`index.html#about` etc.).
+Static site, no build step. Pages: `index.html` (home), `gear.html` (all gear,
+the main discovery page) and `gear/product.html?id=<product-id>` (one reusable
+product detail page). Homepage order matches the nav: Hero → About → Featured
+Gear → Connect. ABOUT and CONNECT scroll to homepage sections (`index.html#about`,
+`index.html#connect`); GEAR opens `gear.html` from every page.
+`reviews.html` still exists but is no longer linked from anywhere.
 
 ## Run locally
-Gear and reviews load from JSON (`src/data/`). Browsers block that when a
+Gear loads from JSON (`src/data/`). Browsers block that when a
 page is opened straight from disk (`file://`), so use the dev server:
 
     npm run dev          # zero-dependency Node server → http://localhost:5173
@@ -15,8 +17,10 @@ No `npm install` needed. Alternatives: `npx vite` (config included), VS Code
 "Live Server", or `python -m http.server`.
 
 ## Structure
-    index.html, gear.html, reviews.html, styles.css, app.js
-    src/data/videos.json      YouTube reviews + segments (feeds the Reviews section/page)
+    index.html, gear.html, styles.css, app.js
+    gear/product.html         product detail (reads ?id=)
+    reviews.html              unlinked review index (kept for now)
+    src/data/videos.json      YouTube reviews + segments (feeds reviews.html only)
     src/data/products.json    curated gear
     public/images/branding/   creator photo
     public/images/products/   product images
@@ -30,8 +34,20 @@ No `npm install` needed. Alternatives: `npx vite` (config included), VS Code
   `brand`, `segment` (one of the ids in `segments`; drives the Reviews index).
   `python tools/update-videos.py` adds new uploads and keeps your edits.
 - **Gear:** `src/data/products.json`. `category` must match an id in `categories`;
-  tabs appear once 2+ categories have products. `showPrice: false` hides price
-  (Amazon Associates rules forbid manually-copied prices).
+  the Gear page shows a filter for each category that has products.
+  **Add new products at the top of the list:** there is no date field, so
+  "Newest First" sorting uses the order in this file.
+  Price sorting uses only prices allowed to be shown (`showPrice: true`) that are
+  a single number; products without one stay visible, after priced ones.
+  The Gear page keeps category, search and sort in the URL (`?category=&q=&sort=`). Per product (leave unknown fields empty):
+  - `id` (used in the URL), `name`, `brand`, `variant`, `description`
+  - `images`: list of paths; the first is the card image
+  - `specs`: `[{ "label": "Weight", "value": "1.4 kg" }]`
+  - `onlineStores`: `[{ "name", "url", "price", "showPrice" }]`, one per seller.
+    `showPrice: false` hides the price (Amazon Associates rules forbid
+    manually-copied prices). Only http(s) URLs are shown.
+  - `localStores`: `[{ "name", "address", "phone", "email", "price", "availability", "mapsUrl" }]`.
+    Without `mapsUrl` the Get Directions button shows disabled.
 - **Hero photo:** `public/images/branding/creator-kyt-helmet.jpg`. Replace with a
   higher-resolution export of the same photo, same filename, when available.
 
@@ -40,5 +56,7 @@ No `npm install` needed. Alternatives: `npx vite` (config included), VS Code
 
 Starts the dev server if needed and runs every `tests/*.test.mjs` in headless
 Chrome (no dependencies): navigation and section order, data rendering, images,
+product cards and detail pages (sellers, price rules, local stores via a fixture),
+Gear page category filter, search and sorting,
 console errors, and the section loading indicator under slow/failing/fast loads.
 Needs Google Chrome installed; set `CHROME_PATH` if it lives elsewhere.

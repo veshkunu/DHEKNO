@@ -15,11 +15,20 @@
       "brand": "Alpinestars",
       "category": "gloves",
       "variant": "Magnet / Neon Red",
-      "image": "public/images/products/alpinestars-radar-magnet-neon-red.jpg",
-      "price": "₹4,020",
-      "showPrice": false,
-      "url": "https://link.amazon/B0br8uyaT",
-      "store": "Amazon"
+      "images": [
+        "public/images/products/alpinestars-radar-magnet-neon-red.jpg"
+      ],
+      "description": "",
+      "specs": [],
+      "onlineStores": [
+        {
+          "name": "Amazon",
+          "url": "https://link.amazon/B0br8uyaT",
+          "price": "₹4,020",
+          "showPrice": false
+        }
+      ],
+      "localStores": []
     },
     {
       "id": "dsg-alpha-air-black-red",
@@ -27,11 +36,20 @@
       "brand": "DSG",
       "category": "gloves",
       "variant": "Black / Red",
-      "image": "public/images/products/dsg-alpha-air-black-red.jpg",
-      "price": "₹1,500",
-      "showPrice": false,
-      "url": "https://link.amazon/B0gjEXqpW",
-      "store": "Amazon"
+      "images": [
+        "public/images/products/dsg-alpha-air-black-red.jpg"
+      ],
+      "description": "",
+      "specs": [],
+      "onlineStores": [
+        {
+          "name": "Amazon",
+          "url": "https://link.amazon/B0gjEXqpW",
+          "price": "₹1,500",
+          "showPrice": false
+        }
+      ],
+      "localStores": []
     },
     {
       "id": "bbg-motocross-red",
@@ -39,11 +57,20 @@
       "brand": "Bikester Global",
       "category": "gloves",
       "variant": "Black / Red",
-      "image": "public/images/products/bbg-motocross-red.jpg",
-      "price": "₹999",
-      "showPrice": true,
-      "url": "https://share.google/hVmcO6YOwjdsfRPBC",
-      "store": "Bikester Global"
+      "images": [
+        "public/images/products/bbg-motocross-red.jpg"
+      ],
+      "description": "",
+      "specs": [],
+      "onlineStores": [
+        {
+          "name": "Bikester Global",
+          "url": "https://share.google/hVmcO6YOwjdsfRPBC",
+          "price": "₹999",
+          "showPrice": true
+        }
+      ],
+      "localStores": []
     },
     {
       "id": "alpinestars-radar-2023-iron-camo",
@@ -51,11 +78,20 @@
       "brand": "Alpinestars",
       "category": "gloves",
       "variant": "Iron Camo",
-      "image": "public/images/products/alpinestars-radar-2023-iron-camo.jpg",
-      "price": "₹6,448",
-      "showPrice": false,
-      "url": "https://link.amazon/B0bQwgJTn",
-      "store": "Amazon"
+      "images": [
+        "public/images/products/alpinestars-radar-2023-iron-camo.jpg"
+      ],
+      "description": "",
+      "specs": [],
+      "onlineStores": [
+        {
+          "name": "Amazon",
+          "url": "https://link.amazon/B0bQwgJTn",
+          "price": "₹6,448",
+          "showPrice": false
+        }
+      ],
+      "localStores": []
     }
   ]
 }
