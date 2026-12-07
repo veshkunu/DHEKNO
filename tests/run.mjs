@@ -1,29 +1,35 @@
-// Runs every *.test.mjs in this folder against the local dev server.
-// Usage: npm test        (starts tools/serve.mjs on :5173 if nothing is listening, stops it afterwards)
+// Runs every *.test.mjs in this folder against a private Vite dev server.
+// Usage: npm test
+// Starts its own Vite server on TEST_PORT (default 5199) so it never clashes with a
+// `npm run dev` you already have open, passes its address to each suite as TEST_BASE,
+// and stops it afterwards. Admin pages need Vite (ES modules + .env values).
 import { spawn } from "node:child_process";
 import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createServer } from "vite";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..");
-const URL_ = "http://localhost:5173/";
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const up = async () => { try { return (await fetch(URL_)).ok; } catch { return false; } };
+const PORT = Number(process.env.TEST_PORT || 5199);
 
-let server = null;
-if (!(await up())) {
-  server = spawn(process.execPath, [join(ROOT, "tools", "serve.mjs")], { stdio: "ignore" });
-  for (let i = 0; i < 40 && !(await up()); i++) await sleep(250);
-  if (!(await up())) { console.error("Dev server did not start on :5173"); server.kill(); process.exit(1); }
-}
+const server = await createServer({
+  root: ROOT,
+  configFile: join(ROOT, "vite.config.js"),
+  logLevel: "error",
+  // forwardConsole off: suites trigger browser errors on purpose (failed loads).
+  server: { host: "127.0.0.1", port: PORT, strictPort: true, hmr: false, forwardConsole: false },
+});
+await server.listen();
+const BASE = `http://localhost:${PORT}/`;
 
 let failed = 0;
-for (const file of readdirSync(HERE).filter((f) => f.endsWith(".test.mjs")).sort()) {
+const only = process.argv.slice(2);
+for (const file of readdirSync(HERE).filter((f) => f.endsWith(".test.mjs") && (!only.length || only.some((o) => f.includes(o)))).sort()) {
   console.log(`\n▶ ${file}`);
-  const code = await new Promise((r) => spawn(process.execPath, [join(HERE, file)], { stdio: "inherit" }).on("exit", r));
+  const code = await new Promise((r) => spawn(process.execPath, [join(HERE, file)], { stdio: "inherit", env: { ...process.env, TEST_BASE: BASE } }).on("exit", r));
   if (code !== 0) failed++;
 }
-server?.kill();
+await server.close();
 console.log(failed ? `\n${failed} suite(s) failed` : "\nAll suites passed");
 process.exit(failed ? 1 : 0);

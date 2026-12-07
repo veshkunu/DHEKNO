@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0B0B0B">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Admin sign in — DheKnO.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" href="../public/images/branding/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../src/admin/admin.css">
+</head>
+<body class="admin-body">
+<main class="admin-auth" id="main">
+  <div class="admin-card">
+    <a class="logo admin-logo" href="../index.html" aria-label="DheKnO public site">DheK<span>nO.</span></a>
+    <p class="kicker">Admin</p>
+    <h1>Sign in</h1>
+    <p class="admin-lede">For DheKnO administrators only. Visitors don't need an account.</p>
+
+    <p class="admin-notice" id="notice" role="status" aria-live="polite" hidden></p>
+
+    <form id="loginForm" class="admin-form" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <label for="password">Password</label>
+          <a class="field-link" href="forgot-password.html">Forgot password?</a>
+        </div>
+        <div class="password-wrap">
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <button class="password-toggle" id="togglePassword" type="button" aria-controls="password" aria-pressed="false">Show</button>
+        </div>
+      </div>
+      <p class="admin-error" id="formError" role="alert" hidden></p>
+      <button class="btn btn-primary admin-submit" id="submitBtn" type="submit">
+        <span class="admin-spinner" aria-hidden="true"></span><span class="label">Sign in</span>
+      </button>
+    </form>
+
+    <a class="back-link admin-back" href="../index.html"><span aria-hidden="true">←</span> Back to the site</a>
+  </div>
+</main>
+<script type="module" src="../src/admin/login.js"></script>
+</body>
+</html>

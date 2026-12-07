@@ -1,13 +1,13 @@
 // Section loading indicator under slow / failing / fast JSON loads (desktop + mobile, reduced motion).
 // Drives headless Chrome over the DevTools protocol — no dependencies.
-// Needs the dev server on http://localhost:5173 (use `npm test`, which starts it).
+// Run with `npm test`, which starts a private Vite server and passes its address as TEST_BASE.
 // Screenshots go to tests/output/ (git-ignored). Override Chrome with CHROME_PATH.
 import { spawn } from "node:child_process"; import { mkdtempSync, writeFileSync } from "node:fs"; import { tmpdir } from "node:os"; import { join, dirname } from "node:path";
 import { mkdirSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CHROME = process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe";
-const BASE="http://localhost:5173/", OUT=process.argv[2]||join(ROOT,"tests","output");
+const BASE=process.env.TEST_BASE||"http://localhost:5173/", OUT=process.argv[2]||join(ROOT,"tests","output");
 const chrome=spawn(CHROME,["--headless=new","--remote-debugging-port=9337","--hide-scrollbars",`--user-data-dir=${mkdtempSync(join(tmpdir(),"l-"))}`,"--window-size=1440,900","about:blank"]);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)); let ws,id=0; const P=new Map(), W=[], errs=[]; let mode="pass";
 for(let i=0;i<40;i++){try{const t=(await (await fetch("http://127.0.0.1:9337/json")).json()).find(x=>x.type==="page");ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);break}catch{await sleep(250)}}

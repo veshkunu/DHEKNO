@@ -2,12 +2,12 @@
 // Uses the real products.json plus a served fixture (CDP Fetch interception) that covers
 // several categories, hidden / missing / invalid prices and tied names and prices.
 // Drives headless Chrome over the DevTools protocol — no dependencies.
-// Needs the dev server on http://localhost:5173 (use `npm test`, which starts it).
+// Run with `npm test`, which starts a private Vite server and passes its address as TEST_BASE.
 import { spawn } from "node:child_process"; import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from "node:fs"; import { tmpdir } from "node:os"; import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CHROME = process.env.CHROME_PATH || "C:/Program Files/Google/Chrome/Application/chrome.exe";
-const BASE = "http://localhost:5173/", OUT = process.argv[2] || join(ROOT, "tests", "output");
+const BASE = process.env.TEST_BASE || "http://localhost:5173/", OUT = process.argv[2] || join(ROOT, "tests", "output");
 const chrome = spawn(CHROME, ["--headless=new", "--remote-debugging-port=9338", "--hide-scrollbars", `--user-data-dir=${mkdtempSync(join(tmpdir(), "g-"))}`, "--window-size=1440,900", "about:blank"]);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let ws, id = 0, fixture = null; const P = new Map(), W = [], errors = [];
