@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
   "dev": "vite --host 127.0.0.1",
+  "build": "vite build",
   "update-videos": "python tools/update-videos.py",
   "test": "node tests/run.mjs"
   },

@@ -10,6 +10,7 @@
 node_modules/
 dist/
 .vite/
+.vercel/
 
 # Test artefacts
 tests/output/
