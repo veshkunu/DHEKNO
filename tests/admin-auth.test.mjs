@@ -148,7 +148,8 @@ for (const mode of ["desktop", "mobile"]) {
   await shot(`${mode}-admin-home.png`);
 
   // ---- session persists across reload and is re-verified ----
-  mock.calls = []; await send("Page.reload"); await until(`!document.documentElement.classList.contains('auth-pending')`);
+  mock.calls = []; await ev(`window.__old=1`); await send("Page.reload");
+  await until(`!window.__old && document.readyState==='complete' && !document.documentElement.classList.contains('auth-pending')`);
   ok(T + "reload keeps access, re-verified with server", await here() === "/admin/index.html" && mock.calls.includes("GET /auth/v1/user") && mock.calls.includes("GET /rest/v1/admin_roles"), mock.calls.join(", "));
   // ---- signed-in visit to login skips the form ----
   await go("admin/login.html");

@@ -12,6 +12,7 @@ const MESSAGES = {
   "logged-out": "You have signed out.",
   "not-authorized": "This account doesn't have admin access.",
   "error": "We couldn't verify your access. Please try again.",
+  "password-updated": "Your password has been changed. Sign in with your new password.",
 };
 const ERRORS = {
   invalid: "Incorrect email or password.",

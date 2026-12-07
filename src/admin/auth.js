@@ -15,12 +15,14 @@ export const ADMIN_ROLES = Object.freeze(["admin", "super_admin"]);
 // Paths are relative to the admin/ folder, where every admin page lives.
 export const LOGIN_PAGE = "login.html";
 export const HOME_PAGE = "index.html";
+export const RESET_PAGE = "reset-password.html";
 
 /** Outcome of an access check. */
 export const Access = Object.freeze({
   GRANTED: "granted",
   SIGNED_OUT: "signed-out", // no session, or it expired / was revoked
   NOT_ADMIN: "not-admin", // valid user without an admin role
+  RECOVERY: "recovery", // signed in through a password-reset link: may only set a new password
   ERROR: "error", // network or server problem: deny, never guess
 });
 
@@ -31,6 +33,23 @@ const log = (where, err) => console.warn(`[admin-auth] ${where}:`, err?.code || 
 const sessionGone = (error) =>
   error.name === "AuthSessionMissingError" ||
   (error.name === "AuthApiError" && error.status >= 400 && error.status < 500);
+
+/**
+ * True when the session came from a password-reset link. Supabase records how a
+ * session was created in the access token's `amr` claim ("recovery" for reset
+ * links). Only used to decide what the UI offers: the token itself is verified by
+ * the server (getUser / updateUser), and RLS still guards all data.
+ */
+export function isRecoverySession(session) {
+  try {
+    const part = session?.access_token?.split(".")[1];
+    if (!part) return false;
+    const claims = JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/")));
+    return Array.isArray(claims.amr) && claims.amr.some((m) => m?.method === "recovery");
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Look up the role for a user id. Returns the role string, or null when the user
@@ -67,6 +86,10 @@ export async function checkAdminAccess() {
       return { status: Access.SIGNED_OUT };
     }
     user = data.user;
+    // A reset-link session proves email access, not the password: it may only be
+    // used on the reset page, never to open the admin area.
+    const { data: s } = await supabase.auth.getSession();
+    if (isRecoverySession(s?.session)) return { status: Access.RECOVERY };
   } catch (err) {
     log("getUser", err);
     return { status: Access.ERROR };
@@ -123,9 +146,31 @@ export async function signOutAdmin() {
   }
 }
 
+/**
+ * Ask Supabase to email a password-reset link that opens admin/reset-password.html.
+ * Supabase answers the same way whether or not the email has an account, so the
+ * caller must not reveal which it was.
+ * @returns {Promise<{status: "sent"|"rate-limited"|"error"}>}
+ */
+export async function requestPasswordReset(email) {
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + "/admin/reset-password.html",
+    });
+    if (!error) return { status: "sent" };
+    if (error.status === 429 || /rate_limit/.test(error.code || "")) return { status: "rate-limited" };
+    log("resetPasswordForEmail", error);
+    return { status: "error" };
+  } catch (err) {
+    log("resetPasswordForEmail", err);
+    return { status: "error" };
+  }
+}
+
 /** Where to send someone after login: only same-folder admin pages, never another site. */
 export function safeNext(value) {
-  if (!value || !/^[a-z0-9-]+\.html$/i.test(value) || value === LOGIN_PAGE) return HOME_PAGE;
+  const authPages = [LOGIN_PAGE, RESET_PAGE, "forgot-password.html"];
+  if (!value || !/^[a-z0-9-]+\.html$/i.test(value) || authPages.includes(value)) return HOME_PAGE;
   return value;
 }
 
@@ -159,8 +204,9 @@ const currentPage = () => location.pathname.split("/").pop() || HOME_PAGE;
 export async function requireAdmin() {
   const page = currentPage();
   const deny = (status) => {
-    const reason = status === Access.NOT_ADMIN ? "not-authorized" : status === Access.ERROR ? "error" : "signed-out";
     leaving = true; // this redirect wins over the SIGNED_OUT listener below
+    if (status === Access.RECOVERY) { location.replace(RESET_PAGE); return; }
+    const reason = status === Access.NOT_ADMIN ? "not-authorized" : status === Access.ERROR ? "error" : "signed-out";
     if (status === Access.NOT_ADMIN) signOutAdmin();
     location.replace(loginUrl(reason, page));
   };

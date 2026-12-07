@@ -69,3 +69,15 @@ html.auth-pending .admin-checking {
   .admin-user { gap: 10px; }
   .admin-user .btn { padding: 0 14px; }
 }
+
+/* ---------- Password recovery ---------- */
+.field-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.field-link { font-size: 13px; font-weight: 600; color: var(--muted); text-decoration: underline; text-decoration-color: #444; text-underline-offset: 3px; padding: 6px 0; margin: -6px 0; }
+.field-link:hover { color: var(--text); text-decoration-color: var(--red); }
+.field-hint { font-size: 13px; color: var(--muted); }
+.admin-checking-inline { margin-top: 24px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.admin-checking-inline[hidden] { display: none; }
+.admin-link-btn { margin-top: 18px; text-decoration: none; }
+#invalid[hidden], .admin-form[hidden] { display: none; }
+#invalid .admin-error { margin-top: 24px; }
+.admin-form .admin-lede strong { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }

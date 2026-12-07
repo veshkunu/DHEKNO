@@ -21,6 +21,8 @@ Supabase settings in `.env` (copy `.env.example`; only the publishable key goes 
 ## Admin (sign-in only so far)
     admin/login.html          email + password sign-in (Supabase Auth)
     admin/index.html          protected admin home (placeholder for the dashboard)
+    admin/forgot-password.html  request a password-reset email
+    admin/reset-password.html   choose a new password (opened from that email)
     src/admin/auth.js         reusable auth: checkAdminAccess, signInAdmin,
                               signOutAdmin, requireAdmin, logoutAndRedirect
     src/supabaseClient.js     Supabase client (reads VITE_* from .env)
@@ -30,6 +32,11 @@ Supabase settings in `.env` (copy `.env.example`; only the publishable key goes 
   Nothing role-related is trusted from the browser.
 - Protected pages start hidden and redirect to the login page unless access is
   confirmed. They re-check when the tab becomes visible again.
+- Password reset: the email link must point at `/admin/reset-password.html` on
+  an address listed in Supabase → Authentication → URL Configuration → Redirect
+  URLs. The reset page only accepts a session created by that link; it changes the
+  password, signs out everywhere and returns to sign in. A reset-link session cannot
+  open the admin area.
 - This is UI protection only. Supabase Row Level Security is what actually
   protects the data; every admin query must also be allowed by RLS.
 - Add a protected page: give `<html>` the `auth-pending` class, add
